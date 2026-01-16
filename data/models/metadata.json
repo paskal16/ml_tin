@@ -1,0 +1,10 @@
+{
+  "cv_auc_mean": 0.7647413425095229,
+  "cv_auc_std": 0.0009654059056358811,
+  "mean_classifier_auc": 0.6016194882685214,
+  "model_weights": {
+    "lightgbm": 0.8,
+    "meanclassifier": 0.2
+  },
+  "model_type": "lightgbm+mean"
+}

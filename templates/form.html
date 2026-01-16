@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-10">
+
+    <div class="glass p-4 p-md-5">
+      <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+          <h1 class="h3 mb-1">Оценка кредитной заявки</h1>
+          <div class="muted">Заполни профиль клиента и получи вероятность и решение.</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge badge-soft px-3 py-2">API: /api/predict</span>
+          {% if models_loaded %}
+            <span class="badge bg-success px-3 py-2">Models loaded</span>
+          {% else %}
+            <span class="badge bg-warning text-dark px-3 py-2">Dummy mode</span>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if error %}
+      <div class="alert alert-danger mt-4">
+        <strong>Ошибка:</strong> {{ error }}
+      </div>
+      {% endif %}
+
+      <form class="mt-4" method="post" action="/form">
+        <div class="row g-3">
+
+          <div class="col-12">
+            <h2 class="h5 mb-2">1) Профиль</h2>
+            <div class="small-help">Соцдем и регион</div>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label class="form-label">Возраст</label>
+            <input name="age" type="number" min="18" max="100" class="form-control"
+                   placeholder="Напр. 35" value="{{ form.age if form else 35 }}" required/>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label class="form-label">Пол</label>
+            <select name="gender" class="form-select" required>
+              <option value="M" {% if form and form.gender=='M' %}selected{% endif %}>M</option>
+              <option value="F" {% if form and form.gender=='F' %}selected{% endif %}>F</option>
+            </select>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label class="form-label">Семейное положение</label>
+            <select name="marital_status" class="form-select" required>
+              {% for v in marital_status_options %}
+                <option value="{{ v }}" {% if form and form.marital_status==v %}selected{% endif %}>{{ v }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label class="form-label">Образование</label>
+            <select name="education" class="form-select" required>
+              {% for v in education_options %}
+                <option value="{{ v }}" {% if form and form.education==v %}selected{% endif %}>{{ v }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label">Должность / позиция</label>
+            <select name="job_position" class="form-select" required>
+              {% for v in job_position_options %}
+                <option value="{{ v }}" {% if form and form.job_position==v %}selected{% endif %}>{{ v }}</option>
+              {% endfor %}
+            </select>
+            <div class="small-help">Например: UMN / SPC / WRK / MNG</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label">Регион проживания</label>
+            <input name="living_region" type="text" class="form-control"
+                   placeholder="Напр. МОСКВА" value="{{ form.living_region if form else 'МОСКВА' }}" required/>
+            <div class="small-help">Можно вводить текстом (как в train).</div>
+          </div>
+
+          <hr class="mt-4"/>
+
+          <div class="col-12">
+            <h2 class="h5 mb-2">2) Финансы и кредит</h2>
+            <div class="small-help">Параметры кредита и скоринг</div>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label">Ежемесячный доход (₽)</label>
+            <input name="monthly_income" type="number" min="0" step="1000" class="form-control"
+                   placeholder="Напр. 50000" value="{{ form.monthly_income if form else 50000 }}" required/>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label">Сумма кредита (₽)</label>
+            <input name="credit_sum" type="number" min="1000" step="1000" class="form-control"
+                   placeholder="Напр. 300000" value="{{ form.credit_sum if form else 300000 }}" required/>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label">Срок (мес.)</label>
+            <input name="credit_month" type="number" min="1" max="360" class="form-control"
+                   placeholder="Напр. 36" value="{{ form.credit_month if form else 36 }}" required/>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label">Кредитов всего</label>
+            <input name="credit_count" type="number" min="0" max="100" class="form-control"
+                   value="{{ form.credit_count if form else 2 }}" required/>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label">Просрочек</label>
+            <input name="overdue_credit_count" type="number" min="0" max="100" class="form-control"
+                   value="{{ form.overdue_credit_count if form else 0 }}" required/>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label">Score SHK (0..1)</label>
+            <input name="score_shk" type="number" min="0" max="1" step="0.001" class="form-control"
+                   value="{{ form.score_shk if form else 0.75 }}" required/>
+            <div class="small-help">Допускается 0.000–1.000</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label">Tariff ID</label>
+            <select name="tariff_id" class="form-select" required>
+              {% for v in tariff_options %}
+                <option value="{{ v }}" {% if form and form.tariff_id==v %}selected{% endif %}>{{ v }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12 col-md-6 d-flex align-items-end justify-content-end">
+            <button class="btn btn-primary btn-lg w-100 w-md-auto" type="submit">
+              Рассчитать риск
+            </button>
+          </div>
+
+        </div>
+      </form>
+
+      <div class="mt-4 muted small">
+        Модель: ансамбль LightGBM + MeanClassifier. Выводится вероятность класса 1 (open_account_flg=1).
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

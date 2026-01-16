@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-10">
+
+    {% set cls = "risk-mid" %}
+    {% if decision == "APPROVE" %}{% set cls="risk-low" %}{% endif %}
+    {% if decision == "REJECT" %}{% set cls="risk-high" %}{% endif %}
+
+    <div class="glass p-4 p-md-5 {{ cls }}">
+      <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+          <h1 class="h3 mb-1">Результат скоринга</h1>
+          <div class="muted">Вероятность и решение по порогам.</div>
+        </div>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-light" href="/form">Новая заявка</a>
+          <a class="btn btn-outline-light" href="/api/docs" target="_blank">Swagger</a>
+        </div>
+      </div>
+
+      <div class="row mt-4 g-3">
+        <div class="col-12 col-md-4">
+          <div class="glass p-3">
+            <div class="muted small">Вероятность (P=1)</div>
+            <div class="display-6 mb-0">{{ probability }}</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <div class="glass p-3">
+            <div class="muted small">Решение</div>
+            <div class="display-6 mb-0">{{ decision }}</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <div class="glass p-3">
+            <div class="muted small">Уровень риска</div>
+            <div class="display-6 mb-0">{{ risk_level }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <div class="alert alert-info">
+          <strong>Комментарий:</strong> {{ message }}
+        </div>
+      </div>
+
+      <div class="row mt-4 g-3">
+        <div class="col-12 col-lg-6">
+          <div class="glass p-3">
+            <div class="muted small mb-2">Детали ансамбля</div>
+            <ul class="mb-0">
+              <li>LightGBM: <span class="mono">{{ details.lightgbm_prediction }}</span></li>
+              <li>MeanClassifier: <span class="mono">{{ details.mean_classifier_prediction }}</span></li>
+              <li>Ensemble: <span class="mono">{{ details.ensemble_prediction }}</span></li>
+              <li>Using real models: <span class="mono">{{ details.using_real_models }}</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <div class="glass p-3">
+            <div class="muted small mb-2">Входные данные</div>
+            <div class="mono">{{ input_json }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 muted small">
+        request_id: <span class="mono">{{ request_id }}</span><br/>
+        timestamp: <span class="mono">{{ timestamp }}</span>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
